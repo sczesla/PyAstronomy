@@ -1,7 +1,13 @@
 from __future__ import print_function, division
-import quantities as _pq
 from PyAstronomy.pyaC import ImportCheck as _ImportCheck
 from PyAstronomy.pyaC import pyaErrors as _PE
+
+# quantities is an optional dependency of PyAstronomy, needed only here.
+# Check it first to raise a PyARequiredImport (an ImportError) with a
+# helpful message if it is missing.
+_ic = _ImportCheck(["quantities"], ["quantities"])
+
+import quantities as _pq
 import PyAstronomy as _PyA
 import os
 import sys
@@ -9,7 +15,6 @@ from six.moves import configparser as _ConfigParser
 import numpy
 import six
 
-_ic = _ImportCheck(["quantities"], ["quantities"])
 _systems = ["SI", "cgs"]
 _unitSystem = "cgs"
 inventory = {}

@@ -26,7 +26,6 @@ dependencies = [
     "numpy",
     "six",
     "scipy",
-    "quantities",
     "bidict",
 ]
 
@@ -38,6 +37,9 @@ dependencies = [
 # This is the modern replacement for 'extras_require'.
 # A user can install this with 'pip install PyAstronomy[occult]'.
 occult = ["PyAstronomy_ext"]
+# Units for PyAstronomy.constants: 'pip install PyAstronomy[constants]'.
+# Without it, pyasl falls back to its PseudoConstants.
+constants = ["quantities"]
 
 dev = [
     "pytest",
