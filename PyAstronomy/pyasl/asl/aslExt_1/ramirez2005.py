@@ -227,7 +227,7 @@ class Ramirez2005:
             result += dat[j, i] * X**i
         result += dat[j, 3] * X * feH
         for i in smo.range(4, 6):
-            result += dat[j, i] * feH**i
+            result += dat[j, i] * feH ** (i - 3)
 
         teff = 5040.0 / result
         return teff
