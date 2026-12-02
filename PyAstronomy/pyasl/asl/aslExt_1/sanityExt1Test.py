@@ -192,6 +192,24 @@ class TestSanityOfPyaslExt1(unittest.TestCase):
             self.assertAlmostEqual(x[0], col, delta=1e-2,
                                    msg="Two-way color-temperature conversion is inconsistent. bv = %.4e, feh = %.4e" % x)
 
+    def testsanity_ramirez2005_nop(self):
+        """
+        Check consistency between colorToTeff_nop and teffToColor_nop for non-zero [Fe/H]
+        """
+        from PyAstronomy import pyasl
+
+        r = pyasl.Ramirez2005()
+        for stype, bv in [("ms", 0.6), ("g", 1.0)]:
+            for feh in [-2.0, -1.0, -0.5, 0.0, 0.2]:
+                teff = r.colorToTeff_nop("B-V", bv, feh, stype)
+                bv_inv = r.teffToColor_nop("B-V", teff, feh, stype)
+                self.assertAlmostEqual(
+                    bv,
+                    bv_inv,
+                    places=10,
+                    msg=f"colorToTeff_nop / teffToColor_nop mismatch for stype={stype}, feh={feh}",
+                )
+
     def testsanity_BallesterosExample(self):
         """
         Checking example for Ballesteros
