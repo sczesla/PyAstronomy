@@ -89,6 +89,22 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
             self.assertTrue(self.mrd(wvl_vac, wvl_vac2) < 1e-10,
                             msg="Problem with vac<->air conversion (mode = " + str(mode) + ")")
 
+    def testsanity_airtovacScalarInput(self):
+        """
+        Checking `airtovac2` and `vactoair2` with float and int input
+        """
+        for mode in ["ciddor", "edlen53", "peckReeder"]:
+            wvl_vac_arr = airtovac2(numpy.array([5500.0]), mode=mode)
+            wvl_air_arr = vactoair2(numpy.array([5500.0]), mode=mode)
+            for wvl in [5500.0, 5500, numpy.float64(5500.0)]:
+                wvl_vac = airtovac2(wvl, mode=mode)
+                wvl_air = vactoair2(wvl, mode=mode)
+                self.assertIsInstance(wvl_vac, float)
+                self.assertIsInstance(wvl_air, float)
+                self.assertEqual(wvl_vac, wvl_vac_arr[0])
+                self.assertEqual(wvl_air, wvl_air_arr[0])
+            self.assertAlmostEqual(vactoair2(airtovac2(5500.0, mode=mode), mode=mode), 5500.0, delta=1e-8)
+
     def testsanity_specAirVacConvertExample(self):
         """
         Checking example of "specAirVacConvert".
