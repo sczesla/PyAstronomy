@@ -291,7 +291,8 @@ def _iocon(inp):
 
         def recover(x):
             try:
-                result = float(x)
+                # x is an array with a single element here
+                result = float(np.asarray(x).item())
             except Exception as e:
                 raise (
                     PE.PyAValError(
