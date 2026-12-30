@@ -280,6 +280,19 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
         jd = juldate(dt)
         self.assertEqual(jd, 2451596.812500 - 2400000.0)
 
+    def testsanity_jdcnvMatchesDaycnv(self):
+        """
+        jdcnv must be the inverse of daycnv for all years
+        """
+        from .astroTimeLegacy import jdcnv
+        for year in range(1600, 2300):
+            for month in (1, 2, 3, 12):
+                d = datetime.datetime(year, month, 1)
+                # Days since 2000-01-01, 12 h, which is JD 2451545.0
+                jd = (d - datetime.datetime(2000, 1, 1, 12)).total_seconds() / 86400. + 2451545.
+                self.assertEqual(jdcnv(d), jd, msg="Wrong JD for " + str(d))
+                self.assertEqual(daycnv(jdcnv(d))[0:3], [year, month, 1])
+
     def testsanity_keplerOrbitPos(self):
         """
         Checking Kepler orbit.
@@ -595,6 +608,22 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
             for j in range(3):
                 self.assertAlmostEqual(
                     dect[j], hddmss[i][j], delta=1e-5, msg="degToDMS: Incorrect conversion")
+
+    def testsanity_degToSexaRounding(self):
+        """
+        Seconds must not be rounded to 60
+        """
+        self.assertEqual(coordsDegToSexa(100., -10.1), "06 40 00.000  -10 06 00.000")
+        self.assertEqual(coordsDegToSexa(15.25, 20.7), "01 01 00.000  +20 42 00.000")
+        self.assertEqual(coordsDegToSexa(360. - 1e-9, 1e-9), "00 00 00.000  +00 00 00.000")
+        self.assertEqual(coordsDegToSexa(100. - 1e-9, -0.5, fmt=("%02d:%02d:%04.1f ", "%s%02d:%02d:%04.1f")),
+                         "06:40:00.0 -00:30:00.0")
+        for i in range(1000):
+            r, d = np.random.random() * 359.99, np.random.random() * 180. - 90.
+            r, d = round(r, 2), round(d, 2)
+            rs, ds = coordsSexaToDeg(coordsDegToSexa(r, d))
+            self.assertAlmostEqual(r, rs, delta=1e-5)
+            self.assertAlmostEqual(d, ds, delta=1e-6)
 
     def testsanity_degToSexaCoordConversionExample(self):
         """
@@ -2823,6 +2852,16 @@ class TestSanityOfDecimalYear(unittest.TestCase):
               pyasl.decimalYearGregorianDate(decy, "yyyy-mm-dd hh:mm:ss"))
         print(" ... or equivalently (y, m, d, h, m, s, ms): ",
               pyasl.decimalYearGregorianDate(decy, "tuple"))
+
+    def testsanity_decimalYearMicroseconds(self):
+        """
+        Fractions of a second must survive the round trip
+        """
+        from PyAstronomy import pyasl
+        d = datetime.datetime(2013, 6, 7, 12, 30, 15, 500000)
+        dy = pyasl.decimalYear(d)
+        self.assertLess(abs((pyasl.decimalYearGregorianDate(dy) - d).total_seconds()), 1e-4)
+        self.assertAlmostEqual(pyasl.decimalYearGregorianDate(dy, "tuple")[6], 500000, delta=100)
 
     def testsanity_decimalYear(self):
         """

@@ -187,6 +187,37 @@ def coordsSexaToDeg(c, fullOut=False):
     return result[0], result[1], ra, de
 
 
+def _roundSexa(d, spu, fmt):
+    r"""
+    Convert to sexagesimal and round according to number format
+
+    Rounds the total number of seconds to the number of digits shown, so that
+    the seconds are never displayed as 60.
+
+    Parameters
+    ----------
+    d : float
+        Angle in degrees (non-negative)
+    spu : float
+        Seconds per degree (240 for time seconds and 3600 for arcseconds)
+    fmt : string
+        The format string. The last conversion refers to the seconds.
+
+    Returns
+    -------
+    h, m, s : int, int, float
+        Hours (degrees), minutes, and seconds. None if number of digits
+        cannot be determined.
+    """
+    r = re.findall(r"%[-+ #0]*\d*(?:\.(\d+))?([a-zA-Z])", fmt)
+    if len(r) == 0 or r[-1][1] not in "fF":
+        return None
+    total = round(d * spu, int(r[-1][0] or 6))
+    h = int(total // 3600)
+    m = int((total - h * 3600) // 60)
+    return h, m, total - h * 3600 - m * 60
+
+
 def coordsDegToSexa(ra, dec, asString=True, fmt=("%02d %02d %06.3f  ", "%s%02d %02d %06.3f")):
     r"""
     Convert right ascension and declination from degrees into sexagesimal representation.
@@ -221,6 +252,12 @@ def coordsDegToSexa(ra, dec, asString=True, fmt=("%02d %02d %06.3f  ", "%s%02d %
     dect = degToDMS(dec)
 
     if asString:
+        rar = _roundSexa(ra, 240., fmt[0])
+        if rar is not None:
+            rat = (rar[0] % 24,) + rar[1:]
+        der = _roundSexa(abs(dec), 3600., fmt[1])
+        if der is not None:
+            dect = der + (dect[3],)
         result = (fmt[0] % rat) + (fmt[1] %
                                    ({-1: '-', +1: '+'}[dect[3]], abs(dect[0]), dect[1],  dect[2]))
         return result
