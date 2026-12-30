@@ -2227,6 +2227,15 @@ class TestSanityOfHorizontalCoordinates(unittest.TestCase, SaniBase):
     def tearDown(self):
         pass
 
+    def testsanity_ct2lstScalarInput(self):
+        """
+        Scalar input to ct2lst must match single-element array input
+        """
+        from PyAstronomy import pyasl
+        for jd, lon in [(2456000.5, 10.), (2446000.5, 200.)]:
+            self.assertAlmostEqual(pyasl.ct2lst(jd, lon), pyasl.ct2lst(
+                np.array([jd]), np.array([lon]))[0], delta=1e-10)
+
     def testsanity_hadec2altazExample(self):
         """
         Sanity of example for `hadec2altaz`

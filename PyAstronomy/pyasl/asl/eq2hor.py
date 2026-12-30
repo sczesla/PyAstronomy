@@ -698,12 +698,8 @@ def ct2lst(jd, lon):
 
     # Compute LST in hours.
     lst = (theta + lon_vals)/15.0
-    neg = np.where(lst < 0.0)[0]
-    if len(neg) > 0:
-        lst[neg] = 24.0 + idlMod(lst[neg], 24.)
-
     # Local sidereal time in hours (0. to 24.)
-    lst = idlMod(lst, 24.0)
+    lst = lst % 24.0
 
     return lst
 
