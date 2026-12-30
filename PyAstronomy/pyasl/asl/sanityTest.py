@@ -2837,6 +2837,16 @@ class TestSanityOfDecimalYear(unittest.TestCase):
         print(" ... or equivalently (y, m, d, h, m, s, ms): ",
               pyasl.decimalYearGregorianDate(decy, "tuple"))
 
+    def testsanity_decimalYearMicroseconds(self):
+        """
+        Fractions of a second must survive the round trip
+        """
+        from PyAstronomy import pyasl
+        d = datetime.datetime(2013, 6, 7, 12, 30, 15, 500000)
+        dy = pyasl.decimalYear(d)
+        self.assertLess(abs((pyasl.decimalYearGregorianDate(dy) - d).total_seconds()), 1e-4)
+        self.assertAlmostEqual(pyasl.decimalYearGregorianDate(dy, "tuple")[6], 500000, delta=100)
+
     def testsanity_decimalYear(self):
         """
         Decimal year: Check that conversion is reasonable.

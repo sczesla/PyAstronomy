@@ -96,9 +96,9 @@ def decimalYearGregorianDate(date, form="datetime"):
   
   # Output formating
   if "tuple" == form:
-    r = (year, m, d, hh, mm, ss, int(ff*1000))
+    r = (year, m, d, hh, mm, ss, int(ff*1e6))
   elif "datetime" == form:
-    r = dt(year, m, d, hh, mm, ss, int(ff*1000))
+    r = dt(year, m, d, hh, mm, ss, int(ff*1e6))
   elif "dd-mm-yyyy" in form:
     r = str("%02i-%02i-%04i" % (d,m,year))
     if "hh:mm:ss" in form:
