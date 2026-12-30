@@ -609,6 +609,22 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
                 self.assertAlmostEqual(
                     dect[j], hddmss[i][j], delta=1e-5, msg="degToDMS: Incorrect conversion")
 
+    def testsanity_degToSexaRounding(self):
+        """
+        Seconds must not be rounded to 60
+        """
+        self.assertEqual(coordsDegToSexa(100., -10.1), "06 40 00.000  -10 06 00.000")
+        self.assertEqual(coordsDegToSexa(15.25, 20.7), "01 01 00.000  +20 42 00.000")
+        self.assertEqual(coordsDegToSexa(360. - 1e-9, 1e-9), "00 00 00.000  +00 00 00.000")
+        self.assertEqual(coordsDegToSexa(100. - 1e-9, -0.5, fmt=("%02d:%02d:%04.1f ", "%s%02d:%02d:%04.1f")),
+                         "06:40:00.0 -00:30:00.0")
+        for i in range(1000):
+            r, d = np.random.random() * 359.99, np.random.random() * 180. - 90.
+            r, d = round(r, 2), round(d, 2)
+            rs, ds = coordsSexaToDeg(coordsDegToSexa(r, d))
+            self.assertAlmostEqual(r, rs, delta=1e-5)
+            self.assertAlmostEqual(d, ds, delta=1e-6)
+
     def testsanity_degToSexaCoordConversionExample(self):
         """
         Checking example of sexagesimal-decimal conversion
