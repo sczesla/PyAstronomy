@@ -112,16 +112,19 @@ class Ramirez2005:
             Table data as array.
         """
         dat = self._extractTableData(lines, tableno)
-        result = np.zeros((len(dat), 10))
-        for i, l in enumerate(dat):
+        # Four rows (metallicities) per band. Some bands have fewer rows in
+        # Table 4, the missing ones remain NaN.
+        result = np.full((4 * len(self._bands), 10), np.nan)
+        for l in dat:
             # zero can be used instead of ldots
             l = l.replace(r"\ldots", "0.0")
             s = l.split()
             if len(s) > 10:
                 # A new band identifier is given
-                result[i, ::] = np.array(s[-10:], dtype=float)
-            else:
-                result[i, ::] = np.array(s[:], dtype=float)
+                j = self._bands.index(self._convertBandName("".join(s[:-10])))
+            v = np.array(s[-10:], dtype=float)
+            # First column is the metallicity (0, -1, -2, or -3)
+            result[j * 4 + int(round(-v[0])), ::] = v
         return result
 
     def _readData(self, fn):
@@ -186,6 +189,31 @@ class Ramirez2005:
                 solution="See RM05, Tables 4 and 5 for ranges of validity.",
             )
         )
+
+    def _correctionRow(self, datp, j, feh):
+        r"""
+        Row of the polynomial correction in Table 4 or 5
+
+        Parameters
+        ----------
+        datp : array
+            Data of Table 4 or 5
+        j : int
+            Index of the band
+        feh : float
+            Metallicity
+        """
+        # The factor 4 occurs, because there are 4 distinct metallicity bands.
+        mj = j * 4 + self._resolveMetallicityIndex(feh)
+        if np.isnan(datp[mj, 0]):
+            raise (
+                PE.PyAValError(
+                    "No data for band " + self._bands[j] +
+                    " and metallicity of " + str(feh),
+                    solution="See RM05, Tables 4 and 5 for ranges of validity.",
+                )
+            )
+        return mj
 
     def colorToTeff_nop(self, band, X, feH, stype="ms"):
         r"""
@@ -275,9 +303,8 @@ class Ramirez2005:
         j = self._bands.index(band)
 
         # Index where to find coefficients for polynomial
-        # correction in tables 4 and 5. The factor 4 occurs,
-        # because there are 4 distinct metallicity bands.
-        mj = j * 4 + self._resolveMetallicityIndex(feH)
+        # correction in tables 4 and 5.
+        mj = self._correctionRow(datp, j, feH)
 
         # Check range of validity
         if (X < datp[mj, 1] or X > datp[mj, 2]) and (not ignoreRange):
@@ -431,7 +458,7 @@ class Ramirez2005:
         X = [(-a13p + sq) / (2.0 * a2), (-a13p - sq) / (2.0 * a2)]
 
         # Get validity ranges to decide, which solution is correct
-        mj = j * 4 + self._resolveMetallicityIndex(feH)
+        mj = self._correctionRow(datp, j, feH)
 
         xmin = datp[mj, 1]
         xmax = datp[mj, 2]
