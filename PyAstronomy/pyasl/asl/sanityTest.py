@@ -1781,6 +1781,21 @@ class TestSanityOfOutlier(unittest.TestCase, SaniBase):
     def tearDown(self):
         pass
 
+    def testsanity_ftest(self):
+        """
+        F-test: compare with closed form for two additional parameters
+        """
+        from PyAstronomy import pyasl
+        from scipy.stats import norm
+        for chi1 in [105., 130., 200., 400.]:
+            r = pyasl.ftest(chi1, 100., 102, 100)
+            F = (chi1 - 100.) / 2.
+            self.assertAlmostEqual(r["F statistic"], F, delta=1e-10)
+            # Survival function of F distribution with (2, 100) dof
+            p = (1. + 2. * F / 100.)**(-50.)
+            self.assertAlmostEqual(r["p-value"] / p, 1., delta=1e-8)
+            self.assertAlmostEqual(r["Gaussian sigma level"], norm.isf(p / 2.), delta=1e-6)
+
     def testsanity_ESDexample(self):
         """
         Check the example for the generalized ESD
