@@ -1093,11 +1093,16 @@ def co_refract(alt, observer_alt=0.0, pressure=None, temperature=None, epsilon=0
        Allow arrays with more than 32767 elements W.Landsman/C.Dickinson Feb 2010
 
     """
-    old_alt = np.array(alt, ndmin=1)
+    old_alt = np.array(alt, dtype=float, ndmin=1)
+
+    def expand(x):
+        # Use single values for all altitudes
+        x = np.array(x, dtype=float, ndmin=1)
+        return np.repeat(x, old_alt.size) if x.size == 1 else x
 
     if observer_alt is not None:
         # Observer altitude has been given
-        obsalt = np.array(observer_alt, ndmin=1)
+        obsalt = expand(observer_alt)
     else:
         # Assume that observer is on the ground (altitude 0).
         obsalt = np.zeros(old_alt.size)
@@ -1111,7 +1116,7 @@ def co_refract(alt, observer_alt=0.0, pressure=None, temperature=None, epsilon=0
 
     if temperature is not None:
         # Temperature is given
-        temper = np.array(temperature, ndmin=1)
+        temper = expand(temperature)
         # Convert temperature to Kelvin
         temper += 273.15
     else:
@@ -1128,7 +1133,7 @@ def co_refract(alt, observer_alt=0.0, pressure=None, temperature=None, epsilon=0
     # Estimate Pressure based on altitude, using U.S. Standard Atmosphere formula.
     if pressure is not None:
         # Pressure has been specified
-        pres = np.array(pressure, ndmin=1)
+        pres = expand(pressure)
     else:
         # Use default atmospheric pressure
         pres = 1010.*(1.0-6.5/288000.0*obsalt)**5.255

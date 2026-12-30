@@ -2247,6 +2247,20 @@ class TestSanityOfHorizontalCoordinates(unittest.TestCase, SaniBase):
             for i in range(3):
                 self.assertAlmostEqual(a[i][0], b[i][0], delta=1e-10)
 
+    def testsanity_co_refractInputTypes(self):
+        """
+        Array altitudes and integer temperature/pressure in co_refract
+        """
+        from PyAstronomy import pyasl
+        for c in [True, False]:
+            alts = np.array([10., 30., 60.])
+            r = pyasl.co_refract(alts, pressure=1000, temperature=10, convert_to_observed=c)[0]
+            d = pyasl.co_refract(alts, convert_to_observed=c)[0]
+            for i, alt in enumerate(alts):
+                s = pyasl.co_refract(alt, pressure=1000., temperature=10., convert_to_observed=c)[0]
+                self.assertAlmostEqual(r[i], s[0], delta=1e-12)
+                self.assertAlmostEqual(d[i], pyasl.co_refract(alt, convert_to_observed=c)[0][0], delta=1e-12)
+
     def testsanity_hadec2altazExample(self):
         """
         Sanity of example for `hadec2altaz`
