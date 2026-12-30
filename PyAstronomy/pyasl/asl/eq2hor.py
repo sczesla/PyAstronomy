@@ -1388,9 +1388,10 @@ def eq2hor(jd, ra, dec, observatory=None, lon=None, lat=None, alt=None, B1950=Fa
         raise(PE.PyAParameterConflict("You need to specify all of lon, lat, and alt",
                                       solution="Specify all parameters"))
 
-    jd_vals = np.array(jd, ndmin=1)
-    ra_vals = np.array(ra, ndmin=1)
-    dec_vals = np.array(dec, ndmin=1)
+    # Coordinates are updated in place below, which requires floats
+    jd_vals = np.array(jd, dtype=float, ndmin=1)
+    ra_vals = np.array(ra, dtype=float, ndmin=1)
+    dec_vals = np.array(dec, dtype=float, ndmin=1)
 
     if ra_vals.size != dec_vals.size:
         raise(PE.PyAValError("The number of values given for RA and DEC must be equal",

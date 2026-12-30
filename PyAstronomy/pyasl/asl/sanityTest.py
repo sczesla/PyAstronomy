@@ -2236,6 +2236,17 @@ class TestSanityOfHorizontalCoordinates(unittest.TestCase, SaniBase):
             self.assertAlmostEqual(pyasl.ct2lst(jd, lon), pyasl.ct2lst(
                 np.array([jd]), np.array([lon]))[0], delta=1e-10)
 
+    def testsanity_eq2horIntegerInput(self):
+        """
+        Integer coordinates in eq2hor must match float coordinates
+        """
+        from PyAstronomy import pyasl
+        for kw in [{}, {"nutate": False, "aberration": False}]:
+            a = pyasl.eq2hor(2456000.5, 100, 20, lon=10., lat=50., alt=100., **kw)
+            b = pyasl.eq2hor(2456000.5, 100., 20., lon=10., lat=50., alt=100., **kw)
+            for i in range(3):
+                self.assertAlmostEqual(a[i][0], b[i][0], delta=1e-10)
+
     def testsanity_hadec2altazExample(self):
         """
         Sanity of example for `hadec2altaz`
