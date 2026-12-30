@@ -27,10 +27,6 @@ def lambertPhaseFunction(alpha):
         The values of the phase function at the input
         phase angles.
   """
-  a = np.abs(alpha/180.0 * np.pi)
-  if not isinstance(a, float):
-    a = a - np.floor(a/(2.*np.pi))*(2.*np.pi)
-    indi = np.where(a > np.pi)[0]
-    a[indi] = 2.*np.pi - a[indi]
-    return (np.sin(a) + (np.pi - a)*np.cos(a)) / np.pi
-  return float(np.sin(a) + (np.pi - a)*np.cos(a)) / np.pi
+  # Project the phase angle back into the range from 0 to 180 deg
+  a = np.abs((alpha + 180.0) % 360.0 - 180.0) / 180.0 * np.pi
+  return (np.sin(a) + (np.pi - a)*np.cos(a)) / np.pi
