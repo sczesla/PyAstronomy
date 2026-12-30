@@ -1085,7 +1085,7 @@ def jdcnv(dt):
     julian = dt.day - 32075 + \
         int(1461 * (dt.year + 4800 + L) / 4.0) + \
         int(367 * (dt.month - 2 - L * 12) / 12.0) - \
-        int(int(3 * ((dt.year + 4900 + L) / 100.0)) / 4.0)
+        (3 * ((dt.year + 4900 + L) // 100)) // 4
     julian += ((dt.hour / 24.0) + (dt.minute / (24.0 * 60.0)) +
                (dt.second / 86400.) + (dt.microsecond / (86400. * 1e6)) - 0.5)
 

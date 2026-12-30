@@ -280,6 +280,19 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
         jd = juldate(dt)
         self.assertEqual(jd, 2451596.812500 - 2400000.0)
 
+    def testsanity_jdcnvMatchesDaycnv(self):
+        """
+        jdcnv must be the inverse of daycnv for all years
+        """
+        from .astroTimeLegacy import jdcnv
+        for year in range(1600, 2300):
+            for month in (1, 2, 3, 12):
+                d = datetime.datetime(year, month, 1)
+                # Days since 2000-01-01, 12 h, which is JD 2451545.0
+                jd = (d - datetime.datetime(2000, 1, 1, 12)).total_seconds() / 86400. + 2451545.
+                self.assertEqual(jdcnv(d), jd, msg="Wrong JD for " + str(d))
+                self.assertEqual(daycnv(jdcnv(d))[0:3], [year, month, 1])
+
     def testsanity_keplerOrbitPos(self):
         """
         Checking Kepler orbit.
