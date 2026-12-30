@@ -192,6 +192,21 @@ class TestSanityOfPyaslExt1(unittest.TestCase):
             self.assertAlmostEqual(x[0], col, delta=1e-2,
                                    msg="Two-way color-temperature conversion is inconsistent. bv = %.4e, feh = %.4e" % x)
 
+    def testsanity_ramirez2005_intrinsicColors(self):
+        """
+        Compare with the V-K2 and VT-K2 colors tabulated by RM05 (dwarfs)
+        """
+        from PyAstronomy.pyaC import pyaErrors as PE
+        r = pyasl.Ramirez2005()
+        for band, teff, feh, x in [("V-K_2", 4500., 0., 2.728), ("V-K_2", 5000., 0., 2.097),
+                                   ("V-K_2", 5000., -1., 2.046), ("V-K_2", 5000., -2., 2.022),
+                                   ("V-K_2", 5000., -3., 2.012), ("V-K_2", 6500., 0., 1.074),
+                                   ("V_T-K_2", 5750., 0., 1.580), ("V_T-K_2", 5000., -2., 2.108)]:
+            self.assertAlmostEqual(r.colorToTeff(band, x, feh), teff, delta=5.)
+            self.assertAlmostEqual(r.teffToColor(band, teff, feh), x, delta=5e-3)
+        # No calibration for this combination in RM05
+        self.assertRaises(PE.PyAValError, r.colorToTeff, "V-I_C", 0.7, -3.)
+
     def testsanity_ramirez2005_nop(self):
         """
         Check consistency between colorToTeff_nop and teffToColor_nop for non-zero [Fe/H]
