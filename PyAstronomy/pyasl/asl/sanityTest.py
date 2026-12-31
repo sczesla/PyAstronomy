@@ -169,6 +169,36 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
             self.assertTrue(self.mrd(l2, l) < 1e-6)
             self.assertTrue(self.mrd(b2, b) < 1e-6)
 
+    def testsanity_aitoffInputTypes(self):
+        """
+        Aitoff projection with integer, NumPy scalar, 0-d array, and list input
+        """
+        x0, y0 = aitoff(200., 30.)
+        l0, b0 = inverseAitoff(x0, y0)
+        for conv in [int, numpy.float32, numpy.float64, numpy.array]:
+            x, y = aitoff(conv(200), conv(30))
+            self.assertIsInstance(x, float)
+            self.assertIsInstance(y, float)
+            self.assertAlmostEqual(x, x0, delta=1e-12)
+            self.assertAlmostEqual(y, y0, delta=1e-12)
+        for conv in [int, numpy.float32, numpy.float64, numpy.array]:
+            # Round x0 and y0 for int input
+            xi, yi = conv(round(x0)), conv(round(y0))
+            l, b = inverseAitoff(xi, yi)
+            self.assertIsInstance(l, float)
+            self.assertIsInstance(b, float)
+            l2, b2, _ = inverseAitoff(numpy.array([float(xi)]), numpy.array([float(yi)]))
+            self.assertAlmostEqual(l, l2[0], delta=1e-10)
+            self.assertAlmostEqual(b, b2[0], delta=1e-10)
+        self.assertAlmostEqual(l0, -160., delta=1e-10)
+        self.assertAlmostEqual(b0, 30., delta=1e-10)
+        # Lists behave like arrays
+        x, y = aitoff([200., 10.], [30., -5.])
+        self.assertAlmostEqual(x[0], x0, delta=1e-12)
+        l, b, indi = inverseAitoff([x0, 0.], [y0, 0.])
+        self.assertAlmostEqual(l[0], -160., delta=1e-10)
+        self.assertEqual(list(indi), [0, 1])
+
     def testsanity_aitoffExample(self):
         """
         Checking example of aitoff projection

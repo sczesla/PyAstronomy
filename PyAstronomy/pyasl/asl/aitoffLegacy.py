@@ -58,11 +58,11 @@ def aitoff(l, b):
                    J. Bloch        LANL SST-9      5/16/91 1.1
            Converted to IDL V5.0   W. Landsman   September 1997
     """
-    wasFloat = False
-    if isinstance(l, float):
-        l = numpy.array([l])
-        b = numpy.array([b])
-        wasFloat = True
+    # Scalar input (float, int, NumPy scalar, or 0-d array) gives float output
+    wasFloat = (numpy.ndim(l) == 0) and (numpy.ndim(b) == 0)
+    # Float arrays with at least one element (copies, input is not changed)
+    l = numpy.array(l, dtype=float, ndmin=1)
+    b = numpy.array(b, dtype=float, ndmin=1)
 
     sa = l.copy()
     x180 = numpy.where(sa > 180.0)[0]
@@ -113,11 +113,10 @@ def inverseAitoff(x, y):
         an index array containing those array indices for which
         the reprojection could be carried out.
     """
-    wasFloat = False
-    if isinstance(x, float):
-        x = numpy.array([x])
-        y = numpy.array([y])
-        wasFloat = True
+    # Scalar input (float, int, NumPy scalar, or 0-d array) gives float output
+    wasFloat = (numpy.ndim(x) == 0) and (numpy.ndim(y) == 0)
+    x = numpy.array(x, dtype=float, ndmin=1)
+    y = numpy.array(y, dtype=float, ndmin=1)
 
     # First, rescale x and y
     x = x/180.0 * 2.0 * numpy.sqrt(2.0)
