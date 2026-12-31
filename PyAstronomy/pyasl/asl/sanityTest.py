@@ -2344,6 +2344,17 @@ class TestSanityOfObservatory(unittest.TestCase, SaniBase):
         print("(longitude and latitude in degrees, altitude in meters, and")
         print("time zone in hours West of Greenwich")
 
+    def testsanity_timeZones(self):
+        """
+        Time zones are given in hours West of Greenwich (standard time)
+        """
+        from PyAstronomy import pyasl
+
+        # Hawaii (UTC-10), India (UTC+5:30), and central Mexico (UTC-6)
+        expected = {"SUBARU": 10.0, "HANLE": -5.5, "tona": 6.0}
+        for code, tz in expected.items():
+            self.assertEqual(pyasl.observatory(code)["tz"], tz, msg=code)
+
 
 class TestSanityOfDampingConstConversion(unittest.TestCase, SaniBase):
 
