@@ -35,5 +35,5 @@ Example:
     # Convert back into gregorian date first
     print("The decimal year %10.5f correspond to " % decy +
           pyasl.decimalYearGregorianDate(decy, "yyyy-mm-dd hh:mm:ss"))
-    print(" ... or equivalently (y, m, d, h, m, s, ms): ",
+    print(" ... or equivalently (y, m, d, h, m, s, us): ",
           pyasl.decimalYearGregorianDate(decy, "tuple"))
