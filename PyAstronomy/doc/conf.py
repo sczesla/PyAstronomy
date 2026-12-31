@@ -3,7 +3,7 @@ import sys
 sys.path.append("./..")
 from PyA_Version import PyA_Version
 
-import mock
+from unittest import mock
 
 MOCK_MODULES = ['scipy', 'scipy.stats', 'scipy.special', 'scipy.optimize', 'scipy.interpolate', 'scipy.integrate', 'scipy.misc',
                 'pymc', 'matplotlib', 'emcee',
