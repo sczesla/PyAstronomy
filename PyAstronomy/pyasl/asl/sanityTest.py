@@ -160,9 +160,10 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
         """
         Checking Aitoff projection.
         """
+        rng = numpy.random.default_rng(159)
         for i in smo.range(100):
-            l = numpy.random.random() * 360.0
-            b = numpy.random.random() * 180.0 - 90.0
+            l = rng.random() * 360.0
+            b = rng.random() * 180.0 - 90.0
             x, y = aitoff(l, b)
             l2, b2 = inverseAitoff(x, y)
             self.assertTrue(self.mrd(l2, l) < 1e-6)
@@ -1359,7 +1360,8 @@ class TestSanityOfDopplerShift(unittest.TestCase, SaniBase):
         # Create a "spectrum" with 0.01 A binning ...
         wvl = np.linspace(6000., 6100., 1000)
         err = np.ones_like(wvl) * 0.05
-        flux = np.random.normal(0, err, len(wvl))
+        rng = np.random.default_rng(1351)
+        flux = rng.normal(0, err, len(wvl))
         
         # Shift that spectrum to the blue by 17 km/s including errors
         nflux1, wlprime1, nerr1 = pyasl.dopplerShift(wvl, flux, -17., edgeHandling="firstlast", err=err)
@@ -3329,7 +3331,8 @@ class TestSanityOfCrosscor(unittest.TestCase):
 
         # Create the template
         tw = np.linspace(10000, 10010, 100)
-        tf = np.random.normal(0.0, 1.0, len(tw))
+        rng = np.random.default_rng(3323)
+        tf = rng.normal(0.0, 1.0, len(tw))
 
         dw = tw
         df = np.roll(tf, 2)
@@ -3382,11 +3385,12 @@ class TestSanityOfQuadExtreme(unittest.TestCase):
         x = np.arange(100.0)
 
         sign = {"min": +1, "max": -1}
+        rng = np.random.default_rng(3375)
 
         for mode in ["min", "max"]:
 
             for delta in np.arange(30, 70, np.pi / 2.):
-                c = (np.random.random() - 0.5) * 500.0
+                c = (rng.random() - 0.5) * 500.0
                 y = sign[mode] * (x - delta)**2 + c
                 p, indi = pyasl.quadExtreme(x, y, mode=mode, fullPoint=True)
                 self.assertAlmostEqual(p[0] - delta, 0.0, delta=1e-8)
@@ -3812,8 +3816,9 @@ class TestSanityOfBetaSigma(unittest.TestCase):
         import numpy as np
         from PyAstronomy import pyasl
         
+        rng = np.random.default_rng(3807)
         x = np.arange(9)
-        y = np.random.normal(0, 1, len(x))
+        y = rng.normal(0, 1, len(x))
  
         ne = pyasl.BSEqSamp()
  
@@ -3829,7 +3834,7 @@ class TestSanityOfBetaSigma(unittest.TestCase):
         self.assertEqual(True, np.any(ne.karr[1] == np.array([0, 1, 2]) + 3))
  
         x = np.arange(1000)
-        y = np.random.normal(0, 1, len(x))
+        y = rng.normal(0, 1, len(x))
         for N in smo.range(10):
             for j in smo.range(10):
                 _ = ne.betaSigma(x, N, j + 1, ibs=True)
