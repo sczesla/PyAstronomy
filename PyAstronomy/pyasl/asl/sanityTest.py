@@ -2432,6 +2432,32 @@ class TestSanityOfTwilight(unittest.TestCase, SaniBase):
                   pyasl.twilightName(alt))
 
 
+class TestSanityOfLambertPhaseFunction(unittest.TestCase, SaniBase):
+
+    def setUp(self):
+        pass
+
+    def tearDown(self):
+        pass
+
+    def testsanity_projectIntoValidRange(self):
+        """
+        Check Lambert phase function for phase angles outside 0-180 deg
+        """
+        from PyAstronomy import pyasl
+
+        # Pairs of equivalent phase angles
+        for alpha, valid in [(200., 160.), (270., 90.), (360., 0.),
+                             (-200., 160.), (560., 160.), (45., 45.)]:
+            vr = np.deg2rad(valid)
+            expected = (np.sin(vr) + (np.pi - vr) * np.cos(vr)) / np.pi
+            scalar = pyasl.lambertPhaseFunction(alpha)
+            self.assertIsInstance(scalar, float)
+            self.assertAlmostEqual(scalar, expected, delta=1e-12)
+            array = pyasl.lambertPhaseFunction(np.array([alpha]))
+            self.assertAlmostEqual(array[0], expected, delta=1e-12)
+
+
 class TestSanityOfAngDist(unittest.TestCase, SaniBase):
 
     def setUp(self):
