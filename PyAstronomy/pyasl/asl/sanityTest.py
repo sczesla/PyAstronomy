@@ -618,6 +618,7 @@ class TestSanityOfPyasl(unittest.TestCase, SaniBase):
         self.assertEqual(coordsDegToSexa(360. - 1e-9, 1e-9), "00 00 00.000  +00 00 00.000")
         self.assertEqual(coordsDegToSexa(100. - 1e-9, -0.5, fmt=("%02d:%02d:%04.1f ", "%s%02d:%02d:%04.1f")),
                          "06:40:00.0 -00:30:00.0")
+        np.random.seed(187)
         for i in range(1000):
             r, d = np.random.random() * 359.99, np.random.random() * 180. - 90.
             r, d = round(r, 2), round(d, 2)
