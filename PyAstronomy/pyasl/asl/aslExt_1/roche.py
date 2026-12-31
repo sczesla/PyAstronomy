@@ -598,8 +598,9 @@ def coriolisAcceleration(omega,v):
         Either 3-element array or [vn,3] array, depending in input shape of v (units
         determined by input).
     """
-    if isinstance(omega, float):
-        omvec = np.array([0,0,omega]) 
+    if np.ndim(omega) == 0:
+        # Single value (float, int, NumPy scalar, or 0-d array): rotation about z
+        omvec = np.array([0., 0., float(omega)])
     else:
         omvec = omega
     c = -2*np.cross(omvec, v)

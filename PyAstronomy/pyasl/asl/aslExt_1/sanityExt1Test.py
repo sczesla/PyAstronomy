@@ -604,6 +604,22 @@ class TestSanityOfPyaslExt1(unittest.TestCase):
         print(f"Hot Jupiter radii (substellar, polar, side) [RJ] = " + \
             ", ".join(["%g"%(r) for r in jrads[0:3]]))
 
+    def testsanity_coriolisAccelerationOmegaTypes(self):
+        """
+        coriolisAcceleration with omega as int, NumPy scalar, 0-d array, or vector
+        """
+        import numpy as np
+        v = np.array([1., 2., 3.])
+        # -2 * (0, 0, 2) x (1, 2, 3)
+        expected = np.array([8., -4., 0.])
+        for omega in [2., 2, np.float32(2.), np.float64(2.), np.array(2.), [0, 0, 2], np.array([0., 0., 2.])]:
+            a = pyasl.coriolisAcceleration(omega, v)
+            self.assertTrue(np.allclose(a, expected, rtol=0, atol=1e-12), msg=repr(omega))
+        # Several velocity vectors
+        vs = np.array([[1., 2., 3.], [0., 1., 0.]])
+        self.assertTrue(np.allclose(pyasl.coriolisAcceleration(2, vs), [[8., -4., 0.], [4., 0., 0.]],
+                                    rtol=0, atol=1e-12))
+
     def testsanity_roche_limit_fluid(self):
         """
         Test sanity of roche_limit_fluid
