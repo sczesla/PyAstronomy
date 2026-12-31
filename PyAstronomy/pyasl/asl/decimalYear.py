@@ -67,7 +67,7 @@ def decimalYearGregorianDate(date, form="datetime"):
         # returns seconds since epoch
         return (date - dt(1900, 1, 1)).total_seconds()
 
-    # Shift the input of 1e-2 microseconds
+    # Shift the input of 10 microseconds
     # This step accounts for rounding issues.
     date += 1e-5/(365.*86400.0)
 
