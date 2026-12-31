@@ -8,6 +8,6 @@ Sphinx
 nbsphinx
 scipy>=0.12.0
 bidict
-docutils<0.18
+docutils>=0.23.1
 ipython
 mendeleev
