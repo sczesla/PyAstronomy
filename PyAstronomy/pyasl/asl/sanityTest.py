@@ -1914,7 +1914,10 @@ class TestSanityOfOutlier(unittest.TestCase, SaniBase):
 
         N = 50
         x = np.arange(N)
-        y = np.random.normal(0., 1., N)
+        # Fixed seed: in about 5% of random draws, the noise itself
+        # produces a third outlier.
+        rng = np.random.default_rng(1908)
+        y = rng.normal(0., 1., N)
 
         y[5] = 30
         y[6] = 10
