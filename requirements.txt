@@ -4,7 +4,7 @@ quantities==0.13.0
 numpydoc>=0.4
 mock==1.0.1
 six>=1.10.0
-Sphinx
+Sphinx>=9.2
 nbsphinx
 scipy>=0.12.0
 bidict
