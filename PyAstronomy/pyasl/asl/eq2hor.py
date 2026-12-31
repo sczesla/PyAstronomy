@@ -698,12 +698,8 @@ def ct2lst(jd, lon):
 
     # Compute LST in hours.
     lst = (theta + lon_vals)/15.0
-    neg = np.where(lst < 0.0)[0]
-    if len(neg) > 0:
-        lst[neg] = 24.0 + idlMod(lst[neg], 24.)
-
     # Local sidereal time in hours (0. to 24.)
-    lst = idlMod(lst, 24.0)
+    lst = lst % 24.0
 
     return lst
 
@@ -1097,11 +1093,16 @@ def co_refract(alt, observer_alt=0.0, pressure=None, temperature=None, epsilon=0
        Allow arrays with more than 32767 elements W.Landsman/C.Dickinson Feb 2010
 
     """
-    old_alt = np.array(alt, ndmin=1)
+    old_alt = np.array(alt, dtype=float, ndmin=1)
+
+    def expand(x):
+        # Use single values for all altitudes
+        x = np.array(x, dtype=float, ndmin=1)
+        return np.repeat(x, old_alt.size) if x.size == 1 else x
 
     if observer_alt is not None:
         # Observer altitude has been given
-        obsalt = np.array(observer_alt, ndmin=1)
+        obsalt = expand(observer_alt)
     else:
         # Assume that observer is on the ground (altitude 0).
         obsalt = np.zeros(old_alt.size)
@@ -1115,7 +1116,7 @@ def co_refract(alt, observer_alt=0.0, pressure=None, temperature=None, epsilon=0
 
     if temperature is not None:
         # Temperature is given
-        temper = np.array(temperature, ndmin=1)
+        temper = expand(temperature)
         # Convert temperature to Kelvin
         temper += 273.15
     else:
@@ -1132,7 +1133,7 @@ def co_refract(alt, observer_alt=0.0, pressure=None, temperature=None, epsilon=0
     # Estimate Pressure based on altitude, using U.S. Standard Atmosphere formula.
     if pressure is not None:
         # Pressure has been specified
-        pres = np.array(pressure, ndmin=1)
+        pres = expand(pressure)
     else:
         # Use default atmospheric pressure
         pres = 1010.*(1.0-6.5/288000.0*obsalt)**5.255
@@ -1392,9 +1393,10 @@ def eq2hor(jd, ra, dec, observatory=None, lon=None, lat=None, alt=None, B1950=Fa
         raise(PE.PyAParameterConflict("You need to specify all of lon, lat, and alt",
                                       solution="Specify all parameters"))
 
-    jd_vals = np.array(jd, ndmin=1)
-    ra_vals = np.array(ra, ndmin=1)
-    dec_vals = np.array(dec, ndmin=1)
+    # Coordinates are updated in place below, which requires floats
+    jd_vals = np.array(jd, dtype=float, ndmin=1)
+    ra_vals = np.array(ra, dtype=float, ndmin=1)
+    dec_vals = np.array(dec, dtype=float, ndmin=1)
 
     if ra_vals.size != dec_vals.size:
         raise(PE.PyAValError("The number of values given for RA and DEC must be equal",

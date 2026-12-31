@@ -1813,6 +1813,21 @@ class TestSanityOfOutlier(unittest.TestCase, SaniBase):
     def tearDown(self):
         pass
 
+    def testsanity_ftest(self):
+        """
+        F-test: compare with closed form for two additional parameters
+        """
+        from PyAstronomy import pyasl
+        from scipy.stats import norm
+        for chi1 in [105., 130., 200., 400.]:
+            r = pyasl.ftest(chi1, 100., 102, 100)
+            F = (chi1 - 100.) / 2.
+            self.assertAlmostEqual(r["F statistic"], F, delta=1e-10)
+            # Survival function of F distribution with (2, 100) dof
+            p = (1. + 2. * F / 100.)**(-50.)
+            self.assertAlmostEqual(r["p-value"] / p, 1., delta=1e-8)
+            self.assertAlmostEqual(r["Gaussian sigma level"], norm.isf(p / 2.), delta=1e-6)
+
     def testsanity_ESDexample(self):
         """
         Check the example for the generalized ESD
@@ -2246,6 +2261,40 @@ class TestSanityOfHorizontalCoordinates(unittest.TestCase, SaniBase):
 
     def tearDown(self):
         pass
+
+    def testsanity_ct2lstScalarInput(self):
+        """
+        Scalar input to ct2lst must match single-element array input
+        """
+        from PyAstronomy import pyasl
+        for jd, lon in [(2456000.5, 10.), (2446000.5, 200.)]:
+            self.assertAlmostEqual(pyasl.ct2lst(jd, lon), pyasl.ct2lst(
+                np.array([jd]), np.array([lon]))[0], delta=1e-10)
+
+    def testsanity_eq2horIntegerInput(self):
+        """
+        Integer coordinates in eq2hor must match float coordinates
+        """
+        from PyAstronomy import pyasl
+        for kw in [{}, {"nutate": False, "aberration": False}]:
+            a = pyasl.eq2hor(2456000.5, 100, 20, lon=10., lat=50., alt=100., **kw)
+            b = pyasl.eq2hor(2456000.5, 100., 20., lon=10., lat=50., alt=100., **kw)
+            for i in range(3):
+                self.assertAlmostEqual(a[i][0], b[i][0], delta=1e-10)
+
+    def testsanity_co_refractInputTypes(self):
+        """
+        Array altitudes and integer temperature/pressure in co_refract
+        """
+        from PyAstronomy import pyasl
+        for c in [True, False]:
+            alts = np.array([10., 30., 60.])
+            r = pyasl.co_refract(alts, pressure=1000, temperature=10, convert_to_observed=c)[0]
+            d = pyasl.co_refract(alts, convert_to_observed=c)[0]
+            for i, alt in enumerate(alts):
+                s = pyasl.co_refract(alt, pressure=1000., temperature=10., convert_to_observed=c)[0]
+                self.assertAlmostEqual(r[i], s[0], delta=1e-12)
+                self.assertAlmostEqual(d[i], pyasl.co_refract(alt, convert_to_observed=c)[0][0], delta=1e-12)
 
     def testsanity_hadec2altazExample(self):
         """

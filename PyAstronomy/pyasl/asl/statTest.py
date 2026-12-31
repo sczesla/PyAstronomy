@@ -1,7 +1,4 @@
-from scipy.stats import f
-import numpy
-from scipy.special import erf
-from scipy.optimize import fsolve
+from scipy.stats import f, norm
 from PyAstronomy.pyaC import pyaErrors as PE
 
 
@@ -160,14 +157,12 @@ def ftest(chi1, chi2, dof1, dof2, compute_ratio_of_variance=False):
     # Compute the test statistic and the probability
     if compute_ratio_of_variance:
         F = (chi1 / dof1) / (chi2 / dof2)
-        prob = f.cdf(F, dof1, dof2)
+        pval = f.sf(F, dof1, dof2)
     else:
         F = ((chi1 - chi2) / (dof1 - dof2)) / (chi2 / dof2)
-        prob = f.cdf(F, dof1 - dof2, dof2)
+        pval = f.sf(F, dof1 - dof2, dof2)
 
-    # Convert probability into Gaussian 'sigmas'
-    def err(n, prob):
-        return erf(n / numpy.sqrt(2)) - prob
-    sigmalvl = float(fsolve(err, 1.0, args=(prob,)))
+    # Convert probability into Gaussian 'sigmas' (two-sided)
+    sigmalvl = float(norm.isf(pval / 2.))
 
-    return {"F statistic": F, "p-value": 1. - prob, "Gaussian sigma level": sigmalvl}
+    return {"F statistic": F, "p-value": pval, "Gaussian sigma level": sigmalvl}
