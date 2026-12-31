@@ -2710,6 +2710,28 @@ class TestSanityOfTransit(unittest.TestCase, SaniBase):
         print(pyasl.isInTransit(times, T0, period,
                                 duration / 2.0, boolOutput=True))
 
+    def testsanity_inTransitScalarTypes(self):
+        """
+        inTransit---single time as float, int, NumPy scalar, or 0-d array
+        """
+        from PyAstronomy import pyasl
+        import numpy as np
+
+        # Times 4 and 6 are in transit, 5 is not (it is at phase 0.5)
+        for conv in [float, int, np.float32, np.float64, np.int64, np.array]:
+            for t, inT in [(4, True), (5, False), (6, True)]:
+                r = pyasl.isInTransit(conv(t), 0., 2., 0.1)
+                self.assertIsInstance(r, bool, msg=repr(conv(t)))
+                self.assertEqual(r, inT, msg=repr(conv(t)))
+            # Secondary transit at phase 0.5
+            self.assertTrue(pyasl.isInTransit(conv(5), 0., 2., 0.1, secin=True))
+        # Arrays and lists still give indices or flags
+        self.assertEqual(list(pyasl.isInTransit(np.array([4., 5., 6.]), 0., 2., 0.1)), [0, 2])
+        self.assertEqual(list(pyasl.isInTransit([4, 5, 6], 0., 2., 0.1)), [0, 2])
+        self.assertEqual(list(pyasl.isInTransit(np.array([5.]), 0., 2., 0.1)), [])
+        self.assertEqual(list(pyasl.isInTransit([4, 5, 6], 0., 2., 0.1, boolOutput=True)),
+                         [True, False, True])
+
     def testsanity_transit_T1_T4_ell_example(self):
         """
         Checking example for transit_T1_T4_ell example

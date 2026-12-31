@@ -84,8 +84,9 @@ def isInTransit(time, T0, period, halfDuration, boolOutput=False, secin=False):
     if secin:
         isIn = isIn | (np.abs(absPhase - 0.5) < dPhase)
     indi = np.where(isIn)[0]
-    if isinstance(time, float):
-        return len(indi) == 1
+    if np.ndim(time) == 0:
+        # Single time (float, int, NumPy scalar, or 0-d array)
+        return bool(isIn[0])
     if boolOutput:
         return isIn
     return indi
