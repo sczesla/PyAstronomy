@@ -213,14 +213,18 @@ def polyResOutlier(x, y, deg=0, stdlim=3.0, controlPlot=False, fullOutput=False,
     residuals = y - model
 
     std = np.std(residuals)
+    # Residuals comparable to the numerical rounding of the model are no outliers.
+    # Without scatter, e.g., if all values are the same, there are no others.
+    rounding = np.finfo(float).eps * np.max(np.polyval(np.abs(p), np.abs(x)))
+    nonzero = np.abs(residuals - np.mean(residuals)) > 30 * rounding
     # Find points too far off
     if mode == 'both':
         # Outliers above and/or below the curve
-        indi = np.where(np.abs(residuals) >= stdlim * std)[0]
+        indi = np.where(nonzero & (np.abs(residuals) >= stdlim * std))[0]
     elif mode == 'above':
-        indi = np.where(residuals >= stdlim * std)[0]
+        indi = np.where(nonzero & (residuals >= stdlim * std))[0]
     elif mode == 'below':
-        indi = np.where(residuals <= -stdlim * std)[0]
+        indi = np.where(nonzero & (residuals <= -stdlim * std))[0]
     else:
         raise(PE.PyAValError("No such mode: " + str(mode),
                              where="polyResOutlier",

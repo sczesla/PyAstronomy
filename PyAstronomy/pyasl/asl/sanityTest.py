@@ -1976,6 +1976,50 @@ class TestSanityOfOutlier(unittest.TestCase, SaniBase):
         self.assertTrue(np.all(iout == np.array(
             [5, 6])), msg="slidingPolyResOutlier: Wrong outliers detected (indices " + str(iout) + ").")
 
+    def testsanity_polyResOutlierNoScatter(self):
+        """
+        Checking polyResOutlier for data without scatter
+        """
+        import numpy as np
+        from PyAstronomy import pyasl
+
+        x = np.arange(20)
+        for y, deg in [(np.zeros(20), 0), (np.full(20, 3), 0),
+                       (np.full(20, 0.1), 0), (0.3 * x + 0.1, 1)]:
+            for mode in ["both", "above", "below"]:
+                iin, iout = pyasl.polyResOutlier(x, y, deg=deg, mode=mode)
+                self.assertEqual(len(iout), 0)
+                np.testing.assert_array_equal(iin, x)
+
+        # Many points and large x
+        x = np.arange(1000)
+        for y, deg in [(np.full(1000, 0.1), 0), (0.3 * x + 0.1, 1)]:
+            self.assertEqual(len(pyasl.polyResOutlier(2450000. + x, y, deg=deg)[1]), 0)
+
+        # Small deviations from a large number are still found
+        x = np.arange(20)
+        for scatter in [0., 5e-10, 1e-6]:
+            rng = np.random.default_rng(1908)
+            y = 2450000. + rng.normal(0., scatter, 20)
+            y[7] += max(100. * scatter, 2e-8)
+            np.testing.assert_array_equal(pyasl.polyResOutlier(x, y)[1], [7])
+
+    def testsanity_slidingPolyResOutlierConstant(self):
+        """
+        Checking slidingPolyResOutlier for one outlier in constant data
+        """
+        import numpy as np
+        from PyAstronomy import pyasl
+
+        x = np.arange(50)
+        for value in [0., 0.1, 2.]:
+            for mode in ["both", "above"]:
+                y = np.full(50, value)
+                y[20] = 9.
+                iin, iout = pyasl.slidingPolyResOutlier(x, y, 15, mode=mode)
+                np.testing.assert_array_equal(iout, [20])
+                self.assertEqual(len(iin), 49)
+
     def testsanity_slidingPolyResOutlierExample(self):
         """
         Checking sliding PolyResOutlierExample
