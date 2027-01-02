@@ -58,7 +58,7 @@ def smooth(x, windowLen, window='flat'):
     # of the first part of the data array in front of the
     # first data point; apply the same scheme to the end of the
     # data array.
-    s = np.r_[x[windowLen - 1:0:-1], x, x[-1:-windowLen:-1]]
+    s = np.r_[x[windowLen - 1:0:-1], x, x[-2:-windowLen - 1:-1]]
 
     if window == 'flat':
         # This is a moving average
