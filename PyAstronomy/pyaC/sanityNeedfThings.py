@@ -81,6 +81,17 @@ class TestSanityOfNeedfulThings(unittest.TestCase):
         r = pyaC.fuzzyMatch("One", wordList, caseSensitive=False)
         print("Exact match: {em:}, close match(es): {cm:}".format(**r))
 
+    def testsanity_fuzzyMatchNoMatch(self):
+        """
+        fuzzyMatch without any match
+        """
+        from PyAstronomy import pyaC
+
+        r = pyaC.fuzzyMatch("xyz", ["one", "two", "three"])
+        self.assertEqual(r, {"em": None, "cm": [], "index": None})
+        with self.assertRaises(pyaC.pyaErrors.PyAValError):
+            pyaC.fuzzyMatch("xyz", ["one", "two", "three"], raises=True)
+
     def testsanity_matrix2doutputExample(self):
         """
         Sanity of matrix2doutput.
