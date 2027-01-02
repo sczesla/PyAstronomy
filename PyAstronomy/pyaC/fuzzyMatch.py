@@ -59,6 +59,8 @@ def fuzzyMatch(inkey, wordList, caseSensitive=True, n=3, cutoff=0.6, raises=Fals
     if raises:
       raise(PE.PyAValError("No match for '" + str(inkey) + "'", \
             solution="Check the input keyword and/or the data."))
+    # Neither an exact nor an approximate match
+    return result
   if key == result["cm"][0]:
     # An exact match between the input list
     result["em"] = key
