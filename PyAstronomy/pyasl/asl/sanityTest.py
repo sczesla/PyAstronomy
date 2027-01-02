@@ -3485,6 +3485,30 @@ class TestSanityOfCrosscor(unittest.TestCase):
         self.assertAlmostEqual(rv1[m1], rv, delta=accu)
 
 
+class TestSanityOfSmooth(unittest.TestCase):
+
+    def testsanity_smoothEdges(self):
+        """
+        Checking smooth: both ends of the data are treated alike.
+        """
+        import numpy as np
+        from PyAstronomy import pyasl
+
+        y = np.array([1.0, 5.0, 2.0, 8.0, 3.0, 9.0, 4.0])
+
+        for window in ["flat", "hanning", "hamming", "bartlett", "blackman"]:
+            for windowLen in [3, 5, 7]:
+                sm = pyasl.smooth(y, windowLen, window)
+                self.assertEqual(len(sm), len(y))
+                smr = pyasl.smooth(y[::-1], windowLen, window)
+                np.testing.assert_allclose(sm, smr[::-1], rtol=1e-12)
+
+        # Data are mirrored at the last (and first) point
+        sm = pyasl.smooth(y, 3, "flat")
+        self.assertAlmostEqual(sm[0], (5.0 + 1.0 + 5.0) / 3.0)
+        self.assertAlmostEqual(sm[-1], (9.0 + 4.0 + 9.0) / 3.0)
+
+
 class TestSanityOfQuadExtreme(unittest.TestCase):
 
     def setUp(self):
