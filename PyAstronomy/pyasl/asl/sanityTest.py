@@ -3538,6 +3538,27 @@ class TestSanityOfQuadExtreme(unittest.TestCase):
                 self.assertAlmostEqual(p[0] - delta, 0.0, delta=1e-8)
                 self.assertAlmostEqual(p[1], c, delta=1e-8)
 
+    def testsanity_quadextremeRange(self):
+        """
+        Checking quadExtreme: asymmetric fitting range close to the edges.
+        """
+        import numpy as np
+        from PyAstronomy import pyasl
+        from PyAstronomy.pyaC import pyaErrors as PE
+
+        x = np.arange(10.0)
+
+        # Two points available to the right of the maximum
+        y = -(x - 7.0)**2
+        for dp in [(3, 1), (7, 2)]:
+            p, indi, xb, yb, _ = pyasl.quadExtreme(x, y, dp=dp, fullOutput=True)
+            self.assertAlmostEqual(p, 7.0, delta=1e-10)
+            self.assertEqual(indi, 7)
+            np.testing.assert_array_equal(xb, np.arange(-dp[0], dp[1] + 1))
+        for dp in [(1, 3), (8, 1)]:
+            with self.assertRaises(PE.PyAValError):
+                pyasl.quadExtreme(x, y, dp=dp)
+
     def testsanity_quadextremeExample(self):
         """
         Checking example for quadExtreme.

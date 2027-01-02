@@ -66,7 +66,7 @@ def quadExtreme(x, y, mode="max", dp=(1,1), exInd=None, fullOutput=False, fullPo
   else:
     mi = exInd
 
-  if ((mi-dp[0]) < 0) or ((mi+dp[0]+1 > len(x))):
+  if ((mi-dp[0]) < 0) or ((mi+dp[1]+1 > len(x))):
     raise(PE.PyAValError("The requested fitting range around the extreme is not covered by the data.", \
                          solution=["Adapt 'dp'.", "Do you need to change the mode?"]))
   
